@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>A Ella Scooter Rent – Mobile Booking & Signed PDF</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: #f5f7fb;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            padding: 12px;
+            padding-bottom: 40px;
+        }
+        .container {
+            max-width: 550px;
+            margin: 0 auto;
+        }
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            padding: 18px;
+            margin-bottom: 20px;
+        }
+        .header {
+            background: linear-gradient(135deg, #1e3c72, #0f2a4a);
+            color: white;
+            text-align: center;
+            padding: 20px 16px;
+            border-radius: 28px;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            font-size: 1.7rem;
+            margin-bottom: 4px;
+        }
+        .header p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+        h2 {
+            font-size: 1.3rem;
+            margin-bottom: 16px;
+            color: #1e3c72;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-left: 4px solid #ff9800;
+            padding-left: 12px;
+        }
+        label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: block;
+            margin-top: 14px;
+            margin-bottom: 5px;
+            color: #2c3e66;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #ccc;
+            border-radius: 16px;
+            font-size: 1rem;
+            background: #fff;
+            font-family: inherit;
+            transition: 0.2s;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #ff9800;
+            box-shadow: 0 0 0 3px rgba(255,152,0,0.2);
+        }
+        .row-2col {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .row-2col > div {
+            flex: 1;
+            min-width: 130px;
+        }
+        /* Signature pad */
+        .signature-container {
+            border: 2px dashed #bbb;
+            border-radius: 20px;
+            background: #fef9e6;
+            margin: 12px 0 8px;
+            padding: 8px;
+        }
+        canvas {
+            width: 100%;
+            height: auto;
+            background: white;
+            border-radius: 16px;
+            display: block;
+            touch-action: none;
+            border: 1px solid #ddd;
+        }
+        .sig-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+        }
+        button {
+            background: #1e3c72;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            width: auto;
+            flex: 1;
+            text-align: center;
+        }
+        button:active {
+            transform: scale(0.97);
+        }
+        .btn-secondary {
+            background: #6c757d;
+        }
+        .btn-warning {
+            background: #dc3545;
+        }
+        .btn-success {
+            background: #28a745;
+        }
+        .btn-orange {
+            background: #ff9800;
+            color: #1e3c72;
+        }
+        /* Booking table */
+        .booking-list {
+            background: white;
+            border-radius: 24px;
+            padding: 18px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.75rem;
+        }
+        th, td {
+            text-align: left;
+            padding: 10px 5px;
+            border-bottom: 1px solid #eee;
+        }
+        .delete-booking {
+            background: none;
+            color: #dc3545;
+            padding: 6px 10px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            box-shadow: none;
+            flex: none;
+        }
+        .badge {
+            background: #ff9800;
+            padding: 3px 8px;
+            border-radius: 30px;
+            font-size: 0.65rem;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #6c757d;
+            margin-top: 20px;
+        }
+        hr {
+            margin: 16px 0;
+        }
+        @media (max-width: 480px) {
+            body {
+                padding: 8px;
+            }
+            .card, .booking-list {
+                padding: 14px;
+            }
+            button {
+                padding: 10px 12px;
+            }
+            h2 {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+    <!-- Libraries for signature, PDF, html2canvas -->
+    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🛵 A ELLA SCOOTER RENT</h1>
+        <p>Mobile Booking • Signed PDF • WhatsApp Ready</p>
+    </div>
+
+    <!-- Booking Form -->
+    <div class="card">
+        <h2>📝 New Booking & Agreement</h2>
+        <form id="bookingForm">
+            <label>Full Name *</label>
+            <input type="text" id="custName" placeholder="e.g. Kamal Perera" required>
+
+            <label>WhatsApp Number (with country code) *</label>
+            <input type="tel" id="custPhone" placeholder="+9471XXXXXXX" required>
+
+            <div class="row-2col">
+                <div>
+                    <label>Select Scooter *</label>
+                    <select id="vehicle">
+                        <option value="Honda Dio 110cc">🛵 Honda Dio 110cc</option>
+                        <option value="TVS Ntorq 124cc">🛵 TVS Ntorq 124cc</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Reg. Number *</label>
+                    <input type="text" id="vehicleNo" placeholder="e.g. 65-1234" required>
+                </div>
+            </div>
+
+            <div class="row-2col">
+                <div>
+                    <label>Start Date & Time *</label>
+                    <input type="datetime-local" id="startDateTime" required>
+                </div>
+                <div>
+                    <label>Return Date & Time *</label>
+                    <input type="datetime-local" id="endDateTime" required>
+                </div>
+            </div>
+
+            <div class="row-2col">
+                <div>
+                    <label>Total Rent (LKR) *</label>
+                    <input type="number" id="rentAmount" placeholder="e.g. 2500" required>
+                </div>
+                <div>
+                    <label>Advance Paid (LKR) *</label>
+                    <input type="number" id="advancePaid" placeholder="e.g. 1000" required>
+                </div>
+            </div>
+
+            <label>Extra Notes (helmet, deposit, etc.)</label>
+            <textarea id="notes" rows="2" placeholder="e.g. 2 helmets, LKR 2000 deposit"></textarea>
+
+            <label>✍️ Customer Signature (draw below)</label>
+            <div class="signature-container">
+                <canvas id="signatureCanvas" width="500" height="180" style="width:100%; height:auto; background:white;"></canvas>
+            </div>
+            <div class="sig-buttons">
+                <button type="button" id="clearSig" class="btn-secondary">Clear</button>
+                <button type="button" id="undoSig" class="btn-secondary">Undo</button>
+            </div>
+
+            <div style="display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap;">
+                <button type="button" id="generatePdfBtn" class="btn-success">📄 Generate PDF</button>
+                <button type="button" id="saveBookingBtn" class="btn-orange">💾 Save Booking</button>
+            </div>
+            <p style="font-size: 0.7rem; color: gray; margin-top: 12px;">PDF includes signature, terms & late charge. Download and send via WhatsApp.</p>
+        </form>
+    </div>
+
+    <!-- Booking List -->
+    <div class="booking-list">
+        <h2>📋 Active Bookings</h2>
+        <div style="overflow-x: auto;">
+            <table id="bookingsTable">
+                <thead>
+                    <tr><th>Customer</th><th>Scooter</th><th>Reg No</th><th>Start</th><th></th></tr>
+                </thead>
+                <tbody id="bookingsTbody">
+                    <tr><td colspan="5" style="text-align:center;">No bookings yet</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <button id="clearAllBookings" class="btn-warning" style="margin-top: 16px; width: 100%;">Delete All Bookings</button>
+    </div>
+    <footer>Valid driving license required. Late return: LKR 300/hour. By signing you agree to all Terms & Conditions.</footer>
+</div>
+
+<script>
+    // ---------- Signature Pad Initialization (mobile friendly) ----------
+    const canvas = document.getElementById('signatureCanvas');
+    canvas.width = 500;
+    canvas.height = 180;
+    canvas.style.width = '100%';
+    canvas.style.height = 'auto';
+    let signaturePad = new SignaturePad(canvas, {
+        backgroundColor: 'rgb(255,255,255)',
+        penColor: 'rgb(0,0,0)',
+        velocityFilterWeight: 0.7,
+        minWidth: 1.5,
+        maxWidth: 3,
+        throttle: 16
+    });
+
+    document.getElementById('clearSig').addEventListener('click', () => signaturePad.clear());
+    document.getElementById('undoSig').addEventListener('click', () => {
+        const data = signaturePad.toData();
+        if (data.length) { data.pop(); signaturePad.fromData(data); }
+    });
+
+    // Prevent zoom on double-tap for canvas (better drawing)
+    canvas.addEventListener('touchstart', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+
+    // ---------- LocalStorage for bookings ----------
+    let bookings = [];
+
+    function loadBookings() {
+        const stored = localStorage.getItem('ella_mobile_bookings');
+        bookings = stored ? JSON.parse(stored) : [];
+        renderBookingsTable();
+    }
+
+    function saveBookingsToLocal() {
+        localStorage.setItem('ella_mobile_bookings', JSON.stringify(bookings));
+        renderBookingsTable();
+    }
+
+    function renderBookingsTable() {
+        const tbody = document.getElementById('bookingsTbody');
+        if (!bookings.length) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">No bookings yet</td></tr>';
+            return;
+        }
+        let html = '';
+        bookings.forEach((b, idx) => {
+            html += `<tr>
+                        <td>${escapeHtml(b.custName)}</td>
+                        <td>${escapeHtml(b.vehicleShort)}</td>
+                        <td>${escapeHtml(b.vehicleNo)}</td>
+                        <td>${b.startDateShort || ''}</td>
+                        <td><button class="delete-booking" data-index="${idx}">❌</button></td>
+                     </tr>`;
+        });
+        tbody.innerHTML = html;
+        document.querySelectorAll('.delete-booking').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const idx = parseInt(btn.getAttribute('data-index'));
+                bookings.splice(idx, 1);
+                saveBookingsToLocal();
+            });
+        });
+    }
+
+    function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+    function addBookingFromForm(saveOnly = true) {
+        const name = document.getElementById('custName').value.trim();
+        const phone = document.getElementById('custPhone').value.trim();
+        const vehicle = document.getElementById('vehicle').value;
+        const vehicleNo = document.getElementById('vehicleNo').value.trim();
+        const start = document.getElementById('startDateTime').value;
+        const end = document.getElementById('endDateTime').value;
+        const rentAmount = document.getElementById('rentAmount').value;
+        const advance = document.getElementById('advancePaid').value;
+        const notes = document.getElementById('notes').value;
+
+        if (!name || !phone || !vehicleNo || !start || !end || !rentAmount || advance === '') {
+            alert('Please fill all required fields: Name, WhatsApp, Reg Number, Dates, Rent and Advance.');
+            return false;
+        }
+        const startShort = start ? new Date(start).toLocaleString().slice(0,16) : start;
+        const bookingObj = {
+            id: Date.now(),
+            custName: name,
+            phone: phone,
+            vehicle: vehicle,
+            vehicleShort: vehicle.includes('Honda')?'Honda Dio':'TVS Ntorq',
+            vehicleNo: vehicleNo,
+            startDate: start,
+            endDate: end,
+            startDateShort: startShort,
+            rentAmount: rentAmount,
+            advancePaid: advance,
+            notes: notes,
+            timestamp: new Date().toISOString()
+        };
+        bookings.unshift(bookingObj);
+        saveBookingsToLocal();
+        return true;
+    }
+
+    document.getElementById('saveBookingBtn').addEventListener('click', () => {
+        if (addBookingFromForm()) alert('Booking saved locally! You can still generate PDF.');
+    });
+
+    document.getElementById('clearAllBookings').addEventListener('click', () => {
+        if (confirm('Delete ALL booking records permanently?')) { bookings = []; saveBookingsToLocal(); }
+    });
+
+    // ---------- PDF Generation with full Terms and Conditions ----------
+    async function generateAgreementPDF() {
+        const name = document.getElementById('custName').value.trim();
+        const phone = document.getElementById('custPhone').value.trim();
+        const vehicle = document.getElementById('vehicle').value;
+        const vehicleNo = document.getElementById('vehicleNo').value.trim();
+        const start = document.getElementById('startDateTime').value;
+        const end = document.getElementById('endDateTime').value;
+        const rentAmount = parseFloat(document.getElementById('rentAmount').value);
+        const advancePaid = parseFloat(document.getElementById('advancePaid').value);
+        const notes = document.getElementById('notes').value || "None";
+
+        if (!name || !phone || !vehicleNo || !start || !end || isNaN(rentAmount) || isNaN(advancePaid)) {
+            alert('Please fill ALL fields before generating PDF.');
+            return;
+        }
+        if (signaturePad.isEmpty()) {
+            alert('Customer signature is required on the agreement.');
+            return;
+        }
+
+        const signatureDataURL = signaturePad.toDataURL('image/png');
+        const balanceDue = rentAmount - advancePaid;
+        const startFormatted = new Date(start).toLocaleString();
+        const endFormatted = new Date(end).toLocaleString();
+        const today = new Date().toLocaleDateString();
+
+        // Hidden div for PDF content
+        const agreementDiv = document.createElement('div');
+        agreementDiv.style.position = 'absolute';
+        agreementDiv.style.left = '-9999px';
+        agreementDiv.style.top = '-9999px';
+        agreementDiv.style.width = '700px';
+        agreementDiv.style.backgroundColor = 'white';
+        agreementDiv.style.padding = '28px';
+        agreementDiv.style.fontFamily = 'system-ui, -apple-system, sans-serif';
+        agreementDiv.style.fontSize = '13px';
+        agreementDiv.style.color = '#000';
+        agreementDiv.style.border = '1px solid #ccc';
+        agreementDiv.innerHTML = `
+            <div style="text-align:center; border-bottom:2px solid #ff9800; margin-bottom:18px;">
+                <h2 style="margin:0;">🛵 A ELLA SCOOTER RENT</h2>
+                <p><strong>Rental Agreement (with Signature)</strong></p>
+            </div>
+            <p><strong>Agreement ID:</strong> ${Date.now()}</p>
+            <p><strong>Date:</strong> ${today}</p>
+            <hr/>
+            <h3>1. RENTER DETAILS</h3>
+            <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+            <p><strong>WhatsApp:</strong> ${escapeHtml(phone)}</p>
+            <h3>2. VEHICLE INFO</h3>
+            <p><strong>Model:</strong> ${escapeHtml(vehicle)}</p>
+            <p><strong>Registration No.:</strong> ${escapeHtml(vehicleNo)}</p>
+            <p><strong>Rental Start:</strong> ${startFormatted}</p>
+            <p><strong>Rental End:</strong> ${endFormatted}</p>
+            <h3>3. PAYMENT</h3>
+            <p><strong>Total Rent (LKR):</strong> ${rentAmount.toFixed(2)}</p>
+            <p><strong>Advance Paid (LKR):</strong> ${advancePaid.toFixed(2)}</p>
+            <p><strong>Balance Due (LKR):</strong> ${balanceDue.toFixed(2)}</p>
+            <h3>4. TERMS & CONDITIONS</h3>
+            <ul style="margin-left: 20px;">
+                <li>The renter must have a valid driving license.</li>
+                <li>The renter is responsible for any damage, accident, or loss of the scooter during the rental period.</li>
+                <li>The scooter must not be used for illegal activities.</li>
+                <li>The renter must return the scooter in the same condition as received.</li>
+                <li>Fuel level must be the same when returned.</li>
+                <li>In case of accident or damage, the renter must inform the owner immediately.</li>
+                <li><strong>Late Return Charge:</strong> If the scooter is returned later than the agreed time, the renter must pay a late charge of <strong>LKR 300 per hour</strong>.</li>
+            </ul>
+            <p><strong>Extra Notes:</strong> ${escapeHtml(notes)}</p>
+            <hr/>
+            <div style="margin-top: 30px;">
+                <p><strong>Customer Signature:</strong></p>
+                <div style="border:1px solid #888; padding:8px; width:260px;">
+                    <img src="${signatureDataURL}" style="max-width:100%; height:auto;" alt="signature"/>
+                </div>
+                <p style="margin-top: 28px;"><em>Electronically signed – binding agreement.</em></p>
+                <p>_________________________<br>Owner / A Ella Scooter Rent</p>
+            </div>
+            <div style="font-size:9px; text-align:center; margin-top: 35px; color:#777;">
+                A Ella Scooter Rent – Ella, Sri Lanka | Late fee applies after return time
+            </div>
+        `;
+
+        document.body.appendChild(agreementDiv);
+        try {
+            const canvasImg = await html2canvas(agreementDiv, { scale: 2, backgroundColor: '#ffffff', logging: false });
+            const imgData = canvasImg.toDataURL('image/png');
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+            const imgWidth = 210;
+            const pageHeight = 297;
+            const imgHeight = (canvasImg.height * imgWidth) / canvasImg.width;
+            let position = 0;
+            pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+            if (imgHeight > pageHeight) {
+                let remaining = imgHeight - pageHeight;
+                let yOffset = -pageHeight;
+                while (remaining > 0) {
+                    pdf.addPage();
+                    pdf.addImage(imgData, 'PNG', 0, yOffset, imgWidth, imgHeight);
+                    yOffset -= pageHeight;
+                    remaining -= pageHeight;
+                }
+            }
+            pdf.save(`Rental_Agreement_${name.replace(/\s/g,'_')}.pdf`);
+            alert('PDF downloaded successfully! Send this PDF to the customer via WhatsApp.');
+        } catch(err) {
+            console.error(err);
+            alert('Error generating PDF: ' + err.message);
+        } finally {
+            document.body.removeChild(agreementDiv);
+        }
+    }
+
+    document.getElementById('generatePdfBtn').addEventListener('click', generateAgreementPDF);
+
+    // Prefill default datetime values (next hour and next day)
+    function setDefaultDates() {
+        const now = new Date();
+        now.setHours(now.getHours() + 1);
+        const startInput = document.getElementById('startDateTime');
+        if (!startInput.value) startInput.value = now.toISOString().slice(0,16);
+        const later = new Date(now);
+        later.setDate(later.getDate() + 1);
+        const endInput = document.getElementById('endDateTime');
+        if (!endInput.value) endInput.value = later.toISOString().slice(0,16);
+    }
+    setDefaultDates();
+    loadBookings();
+</script>
+</body>
+</html>
